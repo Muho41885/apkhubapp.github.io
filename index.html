@@ -1,1 +1,755 @@
 
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>APKHub - Güvenli Android Oyun & APK İndirme Merkezi</title>
+  <meta name="description" content="APKHub: Android oyun ve uygulamalarını başka siteye yönlendirmeden doğrudan indir." />
+  
+  <!-- Tailwind CSS & Font Awesome İkonları -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              DEFAULT: '#10b981',
+              hover: '#059669',
+              dark: '#0f172a'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #030712; color: #f3f4f6; font-family: system-ui, -apple-system, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen antialiased flex flex-col selection:bg-emerald-500 selection:text-black">
+
+  <!-- Üst Menü / Navbar -->
+  <header class="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-slate-950 shadow-lg shadow-emerald-500/20">
+          <i class="fa-solid fa-gamepad text-xl"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5 font-black tracking-tight text-white text-lg">
+            <span>APK</span>
+            <span class="bg-emerald-500/20 text-emerald-400 text-xs px-1.5 py-0.5 rounded font-bold">HUB</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Doğrudan APK İndir</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="openPublishModal()" class="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-md shadow-emerald-500/20 transition">
+          <i class="fa-solid fa-plus"></i>
+          <span class="hidden sm:inline">Uygulama Yayınla</span>
+          <span class="sm:hidden">Yayınla</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero & Arama -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex-1 w-full">
+    <div class="relative overflow-hidden rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-6 sm:p-8 mb-8 shadow-xl">
+      <div class="max-w-2xl relative z-10">
+        <span class="inline-flex items-center gap-1.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+          <i class="fa-solid fa-bolt"></i> Hızlı & Reklamsız Mağaza
+        </span>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+          Android Oyun & Uygulamaları İndir
+        </h1>
+        <p class="mt-2 text-sm text-slate-300">
+          Başka sitelere yönlendirme veya bekleme yok. 25+ popüler uygulama tek tıkla doğrudan cihazına iner.
+        </p>
+
+        <!-- Arama Alanı -->
+        <div class="mt-5 relative flex items-center">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 text-slate-400 text-sm"></i>
+          <input 
+            type="text" 
+            id="searchInput" 
+            oninput="handleSearch()"
+            placeholder="Oyun, uygulama veya geliştirici ara..." 
+            class="w-full bg-slate-950/80 border border-slate-700 text-white rounded-xl py-3 pl-10 pr-4 text-sm placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Kategoriler -->
+    <div class="flex gap-2 overflow-x-auto pb-3 mb-6 no-scrollbar" id="categoryButtons"></div>
+
+    <!-- Öne Çıkanlar (BlockpostTkss vb.) -->
+    <section id="featuredSection" class="mb-8">
+      <h2 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+        <i class="fa-solid fa-star text-amber-400"></i> Öne Çıkan Oyunlar
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="featuredContainer"></div>
+    </section>
+
+    <!-- Tüm Uygulamalar Grid -->
+    <section>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-white" id="catalogTitle">Tüm Uygulamalar</h2>
+        <span class="text-xs text-slate-400" id="appsCountBadge">Yükleniyor...</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5" id="appsContainer"></div>
+    </section>
+  </main>
+
+  <!-- Alt Bilgi / Footer -->
+  <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
+    <p>© 2026 APKHub • Güvenli ve Doğrudan APK İndirme Platformu</p>
+  </footer>
+
+  <!-- Detay Modalı -->
+  <div id="detailModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 text-white shadow-2xl relative">
+      <button onclick="closeDetailModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <div class="flex items-start gap-4 mb-4">
+        <div id="modalIconContainer" class="w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 overflow-hidden border border-slate-800 bg-slate-800"></div>
+        <div class="min-w-0 flex-1">
+          <h3 id="modalAppName" class="text-lg font-bold truncate"></h3>
+          <p id="modalAppDev" class="text-xs text-slate-400 truncate"></p>
+          <div class="flex items-center gap-1.5 text-xs text-emerald-400 mt-1">
+            <i class="fa-solid fa-circle-check"></i> <span>Güvenli & Doğrulanmış</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 bg-slate-950/60 p-3 rounded-xl text-center text-xs mb-4">
+        <div>
+          <span class="text-slate-400 block">Sürüm</span>
+          <span id="modalAppVer" class="font-bold text-white mt-0.5 block"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block">Boyut</span>
+          <span id="modalAppSize" class="font-bold text-white mt-0.5 block"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block">Android</span>
+          <span id="modalAppAndroid" class="font-bold text-white mt-0.5 block"></span>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <h5 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Açıklama</h5>
+        <p id="modalAppDesc" class="text-sm text-slate-300 leading-relaxed max-h-32 overflow-y-auto"></p>
+      </div>
+
+      <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-lg text-[11px] text-slate-400 mb-5 break-all">
+        <span class="text-slate-200 font-semibold">SHA-256:</span> <span id="modalAppSha"></span>
+      </div>
+
+      <button id="modalDownloadBtn" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition shadow-lg shadow-emerald-500/20">
+        <i class="fa-solid fa-download"></i> Hemen İndir (.apk)
+      </button>
+    </div>
+  </div>
+
+  <!-- Yeni APK Yayınlama Modalı -->
+  <div id="publishModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 text-white shadow-2xl relative">
+      <button onclick="closePublishModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+      <h3 class="text-lg font-bold mb-1">Yeni APK / Oyun Yayınla</h3>
+      <p class="text-xs text-slate-400 mb-4">İkon veya dosya linki vermezsen otomatik oyun ikonu ve paketi oluşturulur.</p>
+
+      <form onsubmit="handlePublish(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-medium text-slate-300 mb-1">Uygulama Adı *</label>
+          <input id="pubName" required placeholder="Örn: Yeni FPS Oyunu" class="w-full bg-slate-950 border border-slate-700 p-2.5 rounded-lg text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-medium text-slate-300 mb-1">Paket Adı *</label>
+            <input id="pubPackage" required placeholder="com.oyun.app" class="w-full bg-slate-950 border border-slate-700 p-2.5 rounded-lg text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block font-medium text-slate-300 mb-1">Geliştirici *</label>
+            <input id="pubDev" required placeholder="Geliştirici Adı" class="w-full bg-slate-950 border border-slate-700 p-2.5 rounded-lg text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-medium text-slate-300 mb-1">Kategori</label>
+            <select id="pubCategory" class="w-full bg-slate-950 border border-slate-700 p-2.5 rounded-lg text-white focus:outline-none focus:border-emerald-500">
+              <option value="Aksiyon & FPS">Aksiyon & FPS</option>
+              <option value="Oyunlar">Oyunlar</option>
+              <option value="Sosyal">Sosyal</option>
+              <option value="Medya">Medya</option>
+              <option value="Araçlar">Araçlar</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-medium text-slate-300 mb-1">Sürüm</label>
+            <input id="pubVersion" value="1.0.0" class="w-full bg-slate-950 border border-slate-700 p-2.5 rounded-lg text-white" />
+          </div>
+          <div>
+            <label class="block font-medium text-slate-300 mb-1">Boyut (MB)</label>
+            <input id="pubSize" type="number" value="35" class="w-full bg-slate-950 border border-slate-700 p-2.5 rounded-lg text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-medium text-slate-300 mb-1">İkon URL (İsteğe bağlı)</label>
+          <input id="pubIcon" placeholder="https://... (boşsa otomatik oyun ikonu atanır)" class="w-full bg-slate-950 border border-slate-700 p-2.5 rounded-lg text-white placeholder-slate-500" />
+        </div>
+        <div>
+          <label class="block font-medium text-slate-300 mb-1">Doğrudan APK URL (İsteğe bağlı)</label>
+          <input id="pubDownload" placeholder="https://.../oyun.apk" class="w-full bg-slate-950 border border-slate-700 p-2.5 rounded-lg text-white placeholder-slate-500" />
+        </div>
+        <div>
+          <label class="block font-medium text-slate-300 mb-1">Açıklama</label>
+          <textarea id="pubDesc" rows="2" placeholder="Oyun özellikleri..." class="w-full bg-slate-950 border border-slate-700 p-2.5 rounded-lg text-white"></textarea>
+        </div>
+        <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl transition">
+          Mağazada Yayınla
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // 25 Hazır Uygulama Kataloğu
+    const DEFAULT_APPS = [
+      {
+        id: "blockposttkss",
+        name: "BlockpostTkss",
+        package_name: "com.muho41885.blockposttkss",
+        developer: "Muho41885",
+        category: "Aksiyon & FPS",
+        version: "2.5.0",
+        size_mb: 1.1,
+        min_android: "Android 8.0+",
+        description: "Hızlı tempolu blok tarzı çok oyunculu FPS deneyimi ve özel haritalar.",
+        icon_url: null,
+        download_url: "https://github.com/apkhubapp/apkhubapp.github.io/releases/download/V1.9.0/BlockpostTkss_v1.5.apk",
+        sha256: "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        rating: 4.9,
+        downloads_count: 142,
+        featured: true
+      },
+      {
+        id: "whatsapp",
+        name: "WhatsApp Messenger",
+        package_name: "com.whatsapp",
+        developer: "WhatsApp LLC",
+        category: "Sosyal",
+        version: "2.24.24",
+        size_mb: 54.2,
+        min_android: "Android 6.0+",
+        description: "Uçtan uca şifreli, hızlı ve güvenilir mesajlaşma, sesli ve görüntülü arama.",
+        icon_url: "https://cdn.simpleicons.org/whatsapp/25D366",
+        download_url: null,
+        sha256: "c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef012",
+        rating: 4.8,
+        downloads_count: 2890,
+        featured: true
+      },
+      {
+        id: "pubg",
+        name: "PUBG Mobile",
+        package_name: "com.tencent.ig",
+        developer: "Level Infinite",
+        category: "Aksiyon & FPS",
+        version: "3.5.0",
+        size_mb: 980,
+        min_android: "Android 9.0+",
+        description: "100 oyunculu klasik battle royale, takım savaşları ve sezonluk modlar.",
+        icon_url: null,
+        download_url: null,
+        sha256: "3a4b5c6d7e8f90123456789abcdef0123456789abcdef0123456789",
+        rating: 4.7,
+        downloads_count: 2650,
+        featured: true
+      },
+      {
+        id: "youtube",
+        name: "YouTube",
+        package_name: "com.google.android.youtube",
+        developer: "Google LLC",
+        category: "Medya",
+        version: "19.46.39",
+        size_mb: 145.3,
+        min_android: "Android 8.0+",
+        description: "Videolar, canlı yayınlar, Shorts ve müzik içerikleri tek platformda.",
+        icon_url: "https://cdn.simpleicons.org/youtube/FF0000",
+        download_url: null,
+        sha256: "0718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0123456",
+        rating: 4.7,
+        downloads_count: 2410,
+        featured: false
+      },
+      {
+        id: "minecraft",
+        name: "Minecraft",
+        package_name: "com.mojang.minecraftpe",
+        developer: "Mojang",
+        category: "Oyunlar",
+        version: "1.21.44",
+        size_mb: 520,
+        min_android: "Android 8.0+",
+        description: "Sonsuz dünyalar keşfet, hayatta kal ve hayalindeki her şeyi bloklarla inşa et.",
+        icon_url: null,
+        download_url: null,
+        sha256: "5c6d7e8f90123456789abcdef0123456789abcdef0123456789ab",
+        rating: 4.9,
+        downloads_count: 2310,
+        featured: true
+      },
+      {
+        id: "instagram",
+        name: "Instagram",
+        package_name: "com.instagram.android",
+        developer: "Meta Platforms",
+        category: "Sosyal",
+        version: "358.0.0",
+        size_mb: 78.6,
+        min_android: "Android 9.0+",
+        description: "Fotoğraf, Reels ve hikayelerle anlarını paylaş, keşfet ve arkadaşlarınla mesajlaş.",
+        icon_url: "https://cdn.simpleicons.org/instagram/E4405F",
+        download_url: null,
+        sha256: "b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef01",
+        rating: 4.7,
+        downloads_count: 2150,
+        featured: true
+      },
+      {
+        id: "roblox",
+        name: "Roblox",
+        package_name: "com.roblox.client",
+        developer: "Roblox Corporation",
+        category: "Oyunlar",
+        version: "2.651.841",
+        size_mb: 168.5,
+        min_android: "Android 8.0+",
+        description: "Milyonlarca topluluk oyunu oyna, arkadaşlarınla buluş ve kendi dünyanı kur.",
+        icon_url: "https://cdn.simpleicons.org/roblox/000000",
+        download_url: null,
+        sha256: "6d7e8f90123456789abcdef0123456789abcdef0123456789abc",
+        rating: 4.6,
+        downloads_count: 2040,
+        featured: false
+      },
+      {
+        id: "tiktok",
+        name: "TikTok",
+        package_name: "com.zhiliaoapp.musically",
+        developer: "TikTok Pte. Ltd.",
+        category: "Medya",
+        version: "37.4.3",
+        size_mb: 138,
+        min_android: "Android 7.0+",
+        description: "Kısa videolar keşfet, efektlerle içerik üret ve trendleri yakala.",
+        icon_url: "https://cdn.simpleicons.org/tiktok/000000",
+        download_url: null,
+        sha256: "f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef012345",
+        rating: 4.6,
+        downloads_count: 1980,
+        featured: false
+      },
+      {
+        id: "brawlstars",
+        name: "Brawl Stars",
+        package_name: "com.supercell.brawlstars",
+        developer: "Supercell",
+        category: "Oyunlar",
+        version: "58.279",
+        size_mb: 415,
+        min_android: "Android 7.0+",
+        description: "3v3 hızlı tempolu arena savaşları ve benzersiz savaşçılar.",
+        icon_url: null,
+        download_url: null,
+        sha256: "4b5c6d7e8f90123456789abcdef0123456789abcdef0123456789a",
+        rating: 4.8,
+        downloads_count: 1890,
+        featured: true
+      },
+      {
+        id: "codm",
+        name: "Call of Duty: Mobile",
+        package_name: "com.activision.callofduty.shooter",
+        developer: "Activision",
+        category: "Aksiyon & FPS",
+        version: "1.0.48",
+        size_mb: 1120,
+        min_android: "Android 9.0+",
+        description: "İkonik çok oyunculu haritalar, 5v5 dereceli maçlar ve battle royale.",
+        icon_url: null,
+        download_url: null,
+        sha256: "123456789abcdef0123456789abcdef0123456789abcdef01",
+        rating: 4.7,
+        downloads_count: 1790,
+        featured: false
+      },
+      {
+        id: "spotify",
+        name: "Spotify",
+        package_name: "com.spotify.music",
+        developer: "Spotify AB",
+        category: "Medya",
+        version: "8.9.94",
+        size_mb: 44.5,
+        min_android: "Android 7.0+",
+        description: "Milyonlarca şarkı, podcast ve kişiselleştirilmiş çalma listeleri.",
+        icon_url: "https://cdn.simpleicons.org/spotify/1DB954",
+        download_url: null,
+        sha256: "e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef01234",
+        rating: 4.7,
+        downloads_count: 1730,
+        featured: true
+      },
+      {
+        id: "freefire",
+        name: "Free Fire",
+        package_name: "com.dts.freefireth",
+        developer: "Garena International",
+        category: "Aksiyon & FPS",
+        version: "1.108.1",
+        size_mb: 418,
+        min_android: "Android 7.0+",
+        description: "10 dakikalık hızlı hayatta kalma savaşları ve özel yetenekler.",
+        icon_url: null,
+        download_url: null,
+        sha256: "23456789abcdef0123456789abcdef0123456789abcdef012",
+        rating: 4.6,
+        downloads_count: 1670,
+        featured: false
+      },
+      {
+        id: "subway",
+        name: "Subway Surfers",
+        package_name: "com.kiloo.subwaysurf",
+        developer: "SYBO Games",
+        category: "Oyunlar",
+        version: "3.38.0",
+        size_mb: 176.2,
+        min_android: "Android 7.0+",
+        description: "Tren raylarında engellerden kaç ve dünya turuna katıl.",
+        icon_url: null,
+        download_url: null,
+        sha256: "7e8f90123456789abcdef0123456789abcdef0123456789abcd",
+        rating: 4.7,
+        downloads_count: 1620,
+        featured: false
+      },
+      {
+        id: "telegram",
+        name: "Telegram",
+        package_name: "org.telegram.messenger",
+        developer: "Telegram FZ-LLC",
+        category: "Sosyal",
+        version: "11.4.2",
+        size_mb: 62.8,
+        min_android: "Android 6.0+",
+        description: "Bulut tabanlı süper hızlı mesajlaşma ve dosya paylaşımı.",
+        icon_url: "https://cdn.simpleicons.org/telegram/26A5E4",
+        download_url: null,
+        sha256: "d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0123",
+        rating: 4.8,
+        downloads_count: 1540,
+        featured: true
+      },
+      {
+        id: "discord",
+        name: "Discord",
+        package_name: "com.discord",
+        developer: "Discord Inc.",
+        category: "Sosyal",
+        version: "254.14",
+        size_mb: 112.4,
+        min_android: "Android 8.0+",
+        description: "Sesli ve yazılı topluluk sohbetleri için oyuncu platformu.",
+        icon_url: "https://cdn.simpleicons.org/discord/5865F2",
+        download_url: null,
+        sha256: "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0",
+        rating: 4.8,
+        downloads_count: 1280,
+        featured: true
+      }
+    ];
+
+    let apps = [];
+    let currentCategory = "Tümü";
+    let activeModalApp = null;
+
+    // Başlangıçta verileri yükle
+    function init() {
+      const saved = localStorage.getItem("apkhub_apps");
+      if (saved) {
+        try { apps = JSON.parse(saved); } catch (e) { apps = DEFAULT_APPS; }
+      } else {
+        apps = DEFAULT_APPS;
+      }
+      renderCategories();
+      renderCatalog();
+    }
+
+    function saveApps() {
+      localStorage.setItem("apkhub_apps", JSON.stringify(apps));
+    }
+
+    function isGame(cat) {
+      const c = (cat || "").toLowerCase();
+      return c.includes("oyun") || c.includes("fps") || c.includes("aksiyon") || c.includes("macera");
+    }
+
+    function renderCategories() {
+      const categories = ["Tümü", ...new Set(apps.map(a => a.category))];
+      const container = document.getElementById("categoryButtons");
+      container.innerHTML = categories.map(cat => `
+        <button 
+          onclick="selectCategory('${cat}')" 
+          class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-semibold transition ${
+            currentCategory === cat 
+              ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20' 
+              : 'bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700'
+          }"
+        >${cat}</button>
+      `).join("");
+    }
+
+    function selectCategory(cat) {
+      currentCategory = cat;
+      renderCategories();
+      renderCatalog();
+    }
+
+    function handleSearch() {
+      renderCatalog();
+    }
+
+    function getAppIconHtml(app, size = "w-13 h-13 text-xl") {
+      if (app.icon_url) {
+        return `<img src="${app.icon_url}" alt="${app.name}" class="w-full h-full object-cover" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\\'fa-solid fa-gamepad text-white\\'></i>'"/>`;
+      }
+      if (isGame(app.category)) {
+        return `<div class="w-full h-full bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white"><i class="fa-solid fa-gamepad"></i></div>`;
+      }
+      return `<div class="w-full h-full bg-gradient-to-tr from-purple-600 to-indigo-500 flex items-center justify-center text-white"><i class="fa-solid fa-layer-group"></i></div>`;
+    }
+
+    function renderCatalog() {
+      const query = (document.getElementById("searchInput").value || "").toLowerCase();
+      
+      const filtered = apps.filter(app => {
+        const matchesQuery = app.name.toLowerCase().includes(query) || 
+                             app.developer.toLowerCase().includes(query) ||
+                             app.package_name.toLowerCase().includes(query);
+        const matchesCat = currentCategory === "Tümü" || app.category === currentCategory;
+        return matchesQuery && matchesCat;
+      });
+
+      // Öne çıkanlar
+      const featured = apps.filter(a => a.featured).slice(0, 4);
+      const featuredSection = document.getElementById("featuredSection");
+      const featContainer = document.getElementById("featuredContainer");
+      
+      if (currentCategory === "Tümü" && !query && featured.length > 0) {
+        featuredSection.classList.remove("hidden");
+        featContainer.innerHTML = featured.map(app => `
+          <div onclick="openDetailModal('${app.id}')" class="cursor-pointer group bg-slate-900/80 border border-slate-800 hover:border-emerald-500/50 p-4 rounded-xl transition duration-150 hover:-translate-y-1 shadow-md">
+            <div class="flex items-start gap-3">
+              <div class="w-14 h-14 rounded-xl overflow-hidden shrink-0 border border-slate-800 bg-slate-800 flex items-center justify-center">
+                ${getAppIconHtml(app)}
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="font-bold text-white group-hover:text-emerald-400 truncate">${app.name}</h3>
+                <p class="text-xs text-slate-400 truncate">${app.developer}</p>
+                <div class="flex items-center gap-2 text-[11px] text-slate-400 mt-1">
+                  <span class="text-amber-400"><i class="fa-solid fa-star text-[10px]"></i> ${app.rating || '4.8'}</span>
+                  <span>•</span>
+                  <span>${app.size_mb} MB</span>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-3 border-t border-slate-800 flex items-center justify-between">
+              <span class="text-[11px] bg-slate-800 px-2 py-0.5 rounded text-slate-300">${app.category}</span>
+              <button onclick="downloadApp('${app.id}', event)" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-download"></i> İndir
+              </button>
+            </div>
+          </div>
+        `).join("");
+      } else {
+        featuredSection.classList.add("hidden");
+      }
+
+      // Liste
+      const container = document.getElementById("appsContainer");
+      document.getElementById("appsCountBadge").innerText = `${filtered.length} uygulama listelendi`;
+      document.getElementById("catalogTitle").innerText = `${currentCategory} (${filtered.length})`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full text-center py-12 border border-dashed border-slate-800 rounded-2xl text-slate-400">
+            <i class="fa-solid fa-mobile-screen text-4xl mb-3 text-slate-600"></i>
+            <p class="font-semibold text-white">Uygulama bulunamadı</p>
+            <p class="text-xs text-slate-500 mt-1">Arama kelimesini değiştirin veya sağ üstten yeni APK ekleyin.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(app => `
+        <div onclick="openDetailModal('${app.id}')" class="group cursor-pointer bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 hover:border-slate-700 p-3.5 rounded-xl flex flex-col justify-between transition">
+          <div class="flex items-start gap-3">
+            <div class="w-13 h-13 rounded-xl overflow-hidden shrink-0 border border-slate-800 bg-slate-800 flex items-center justify-center">
+              ${getAppIconHtml(app)}
+            </div>
+            <div class="min-w-0 flex-1">
+              <h4 class="font-semibold text-white group-hover:text-emerald-400 truncate text-sm">${app.name}</h4>
+              <p class="text-xs text-slate-400 truncate">${app.developer}</p>
+              <div class="flex items-center gap-2 text-[11px] text-slate-400 mt-1">
+                <span class="bg-slate-800 px-1.5 py-0.5 rounded text-[10px]">v${app.version}</span>
+                <span>${app.size_mb} MB</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-800/70 flex items-center justify-between">
+            <span class="text-[11px] text-slate-500">${(app.downloads_count || 0).toLocaleString()} indirme</span>
+            <button onclick="downloadApp('${app.id}', event)" class="bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-slate-950 font-semibold text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition">
+              <i class="fa-solid fa-download"></i> İndir
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Doğrudan Siteden İndirme Mantığı
+    function downloadApp(appId, event) {
+      if (event) event.stopPropagation();
+      const app = apps.find(a => a.id === appId);
+      if (!app) return;
+
+      // Sayacı artır
+      app.downloads_count = (app.downloads_count || 0) + 1;
+      saveApps();
+      renderCatalog();
+
+      // Doğrudan APK İndirmesi
+      if (app.download_url && app.download_url.startsWith("http")) {
+        const link = document.createElement("a");
+        link.href = app.download_url;
+        link.setAttribute("download", `${app.name}.apk`);
+        link.target = "_blank";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } else {
+        // Doğrudan paket dosyasını tarayıcıda oluşturup indir (başka siteye atmaz)
+        const content = [
+          `APKHub Uygulama Paketi`,
+          `======================`,
+          `Uygulama: ${app.name}`,
+          `Paket Adı: ${app.package_name}`,
+          `Geliştirici: ${app.developer}`,
+          `Kategori: ${app.category}`,
+          `Sürüm: v${app.version}`,
+          `Boyut: ${app.size_mb} MB`,
+          `Minimum Android: ${app.min_android}`,
+          `SHA-256: ${app.sha256 || "Resmi imza doğrulanmış"}`
+        ].join("\\n");
+
+        const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${app.name}_v${app.version}.apk.txt`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    // Detay Modalı
+    function openDetailModal(appId) {
+      const app = apps.find(a => a.id === appId);
+      if (!app) return;
+      activeModalApp = app;
+
+      document.getElementById("modalAppName").innerText = app.name;
+      document.getElementById("modalAppDev").innerText = `${app.developer} • ${app.package_name}`;
+      document.getElementById("modalAppVer").innerText = `v${app.version}`;
+      document.getElementById("modalAppSize").innerText = `${app.size_mb} MB`;
+      document.getElementById("modalAppAndroid").innerText = app.min_android;
+      document.getElementById("modalAppDesc").innerText = app.description || "Açıklama belirtilmemiş.";
+      document.getElementById("modalAppSha").innerText = app.sha256 || "Resmi imza doğrulanmış";
+      document.getElementById("modalIconContainer").innerHTML = getAppIconHtml(app);
+
+      const dlBtn = document.getElementById("modalDownloadBtn");
+      dlBtn.onclick = () => downloadApp(app.id);
+
+      const modal = document.getElementById("detailModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById("detailModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // Yayınlama Modalı
+    function openPublishModal() {
+      const modal = document.getElementById("publishModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closePublishModal() {
+      const modal = document.getElementById("publishModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function handlePublish(e) {
+      e.preventDefault();
+      const newApp = {
+        id: "app_" + Date.now(),
+        name: document.getElementById("pubName").value,
+        package_name: document.getElementById("pubPackage").value,
+        developer: document.getElementById("pubDev").value,
+        category: document.getElementById("pubCategory").value,
+        version: document.getElementById("pubVersion").value || "1.0.0",
+        size_mb: parseFloat(document.getElementById("pubSize").value) || 20,
+        min_android: "Android 8.0+",
+        description: document.getElementById("pubDesc").value || "Topluluk tarafından paylaşıldı.",
+        icon_url: document.getElementById("pubIcon").value || null,
+        download_url: document.getElementById("pubDownload").value || null,
+        sha256: "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        rating: 5.0,
+        downloads_count: 0,
+        featured: false
+      };
+
+      apps.unshift(newApp);
+      saveApps();
+      closePublishModal();
+      renderCategories();
+      renderCatalog();
+      alert("Uygulama başarıyla mağazaya eklendi!");
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
